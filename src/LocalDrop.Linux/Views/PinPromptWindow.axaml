@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LocalDrop.Linux.Views.PinPromptWindow"
+        Title="Wymagany kod PIN — Local Drop"
+        Width="380"
+        Height="200"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <StackPanel Margin="20" Spacing="12">
+        <TextBlock Text="Odbiorca wymaga kodu PIN" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock x:Name="TargetText" FontSize="12" Opacity="0.8" />
+        <TextBox x:Name="PinBox" PasswordChar="•" Watermark="Wpisz kod PIN..." />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="Anuluj" Click="OnCancelClick" Padding="14,6" />
+            <Button Content="Wyślij PIN" Click="OnOkClick" Classes="accent" />
+        </StackPanel>
+    </StackPanel>
+</Window>

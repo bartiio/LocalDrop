@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:LocalDrop.Linux.Views"
+        x:Class="LocalDrop.Linux.MainWindow"
+        Title="Local Drop"
+        Width="1120"
+        Height="740"
+        MinWidth="880"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid ColumnDefinitions="220,*">
+        <!-- Left Sidebar -->
+        <Border Grid.Column="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,1,0" Padding="14">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Row="0" Spacing="8" Margin="0,4,0,18">
+                    <Image Source="{Binding LogoBitmap}"
+                           MaxHeight="44"
+                           Stretch="Uniform"
+                           IsVisible="{Binding HasCustomLogo}"
+                           HorizontalAlignment="Left" />
+                    <TextBlock Text="Local Drop" FontSize="20" FontWeight="Bold" />
+                    <Border Background="#1E293B" CornerRadius="6" Padding="8,6">
+                        <StackPanel>
+                            <TextBlock Text="{Binding DeviceAlias}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding ListeningEndpoint}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Spacing="6">
+                    <Button Content="Wyślij" Command="{Binding SelectTabCommand}" CommandParameter="Send" HorizontalAlignment="Stretch" Padding="12,10" />
+                    <Button Content="Transfery" Command="{Binding SelectTabCommand}" CommandParameter="Transfers" HorizontalAlignment="Stretch" Padding="12,10" />
+                    <Button Content="Odbiór / Historia" Command="{Binding SelectTabCommand}" CommandParameter="Receive" HorizontalAlignment="Stretch" Padding="12,10" />
+                    <Button Content="Udostępnij Web / QR" Command="{Binding SelectTabCommand}" CommandParameter="WebShare" HorizontalAlignment="Stretch" Padding="12,10" />
+                    <Button Content="Ustawienia" Command="{Binding SelectTabCommand}" CommandParameter="Settings" HorizontalAlignment="Stretch" Padding="12,10" />
+                </StackPanel>
+
+                <Button Grid.Row="2"
+                        Content="Przełącz motyw Dark / Light"
+                        Command="{Binding ToggleThemeCommand}"
+                        HorizontalAlignment="Stretch"
+                        Padding="10,8" />
+            </Grid>
+        </Border>
+
+        <!-- Main Content + Notification Banner -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="18">
+            <Border Grid.Row="0"
+                    IsVisible="{Binding HasBanner}"
+                    Background="#1E293B"
+                    BorderBrush="{Binding BannerColor}"
+                    BorderThickness="2,0,0,0"
+                    CornerRadius="6"
+                    Padding="12"
+                    Margin="0,0,0,12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding BannerTitle}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding BannerMessage}" FontSize="12" Opacity="0.85" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="✕" Command="{Binding DismissBannerCommand}" Padding="8,4" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <views:SendView DataContext="{Binding SendVm}" IsVisible="{Binding $parent[Window].DataContext.IsSendTab}" />
+                <views:TransfersView DataContext="{Binding TransfersVm}" IsVisible="{Binding $parent[Window].DataContext.IsTransfersTab}" />
+                <views:ReceiveView DataContext="{Binding ReceiveVm}" IsVisible="{Binding $parent[Window].DataContext.IsReceiveTab}" />
+                <views:WebShareView DataContext="{Binding WebShareVm}" IsVisible="{Binding $parent[Window].DataContext.IsWebShareTab}" />
+                <views:SettingsView DataContext="{Binding SettingsVm}" IsVisible="{Binding $parent[Window].DataContext.IsSettingsTab}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

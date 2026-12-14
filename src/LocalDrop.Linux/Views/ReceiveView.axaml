@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LocalDrop.Linux.Views.ReceiveView">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Border Grid.Row="0" Classes="card" Margin="0,0,0,14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Odbiór plików w sieci LAN" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock FontSize="12" Opacity="0.8">
+                        <Run Text="Folder pobierania: " />
+                        <Run Text="{Binding DownloadDirectory}" FontWeight="SemiBold" />
+                    </TextBlock>
+                    <TextBlock FontSize="12" Opacity="0.7">
+                        <Run Text="Adres serwera HTTPS: " />
+                        <Run Text="{Binding ListeningUrl}" />
+                    </TextBlock>
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Otwórz folder"
+                        Command="{Binding OpenDownloadFolderCommand}"
+                        Classes="accent"
+                        VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <TextBlock Text="Historia transferów" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Wyczyść historię" Command="{Binding ClearHistoryCommand}" Padding="10,5" />
+        </Grid>
+
+        <TextBlock Grid.Row="2"
+                   Text="Historia transferów jest pusta."
+                   IsVisible="{Binding IsHistoryEmpty}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Opacity="0.6" />
+
+        <ListBox Grid.Row="2" ItemsSource="{Binding History}" Background="Transparent">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Classes="card" Margin="0,0,0,8" Padding="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold">
+                                    <Run Text="{Binding Direction, Converter={StaticResource DirectionLabelConverter}}" />
+                                    <Run Text=" " />
+                                    <Run Text="{Binding PeerAlias}" />
+                                </TextBlock>
+                                <TextBlock FontSize="12" Opacity="0.75">
+                                    <Run Text="{Binding FileCount}" />
+                                    <Run Text=" plik(ów) • " />
+                                    <Run Text="{Binding TotalBytes, Converter={StaticResource BytesToStringConverter}}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Background="#065F46"
+                                    CornerRadius="5"
+                                    Padding="8,4"
+                                    VerticalAlignment="Center"
+                                    IsVisible="{Binding Sha256Verified}">
+                                <TextBlock Text="SHA-256 Verified" FontSize="11" Foreground="#6EE7B7" FontWeight="SemiBold" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

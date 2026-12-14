@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LocalDrop.Linux.Views.WebShareView">
+
+    <Grid ColumnDefinitions="1.1*,16,*" RowDefinitions="*">
+        <Border Grid.Column="0" Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Udostępnianie przez przeglądarkę i kod QR" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="Pozwala wysyłać lub pobierać pliki z telefonu albo innego komputera bez instalowania aplikacji."
+                           FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <RadioButton Content="Udostępnij pliki do pobrania" IsChecked="{Binding IsDownloadMode}" GroupName="WebMode" />
+                    <RadioButton Content="Skrzynka odbiorcza (upload)" IsChecked="{Binding IsUploadMode}" GroupName="WebMode" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Content="Dodaj pliki" Click="OnPickFilesClick" Padding="10,6" />
+                    <Button Content="Dodaj folder" Click="OnPickFolderClick" Padding="10,6" />
+                    <Button Content="Wyczyść" Command="{Binding ClearPathsCommand}" Padding="10,6" />
+                </StackPanel>
+
+                <ListBox ItemsSource="{Binding SharedPaths}" Height="180" Background="#0F172A">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" />
+                                <Button Grid.Column="1"
+                                        Content="✕"
+                                        Padding="6,2"
+                                        Command="{Binding $parent[UserControl].DataContext.RemovePathCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBox Text="{Binding Pin}" Watermark="Opcjonalny PIN dostępu..." PasswordChar="•" />
+
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Content="Uruchom Web Share" Command="{Binding StartSharingCommand}" Classes="accent" />
+                    <Button Content="Zatrzymaj" Command="{Binding StopSharingCommand}" IsEnabled="{Binding IsSharingActive}" Padding="12,8" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card">
+            <StackPanel Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="Kod QR" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <Border Background="White" CornerRadius="10" Padding="10" IsVisible="{Binding IsSharingActive}">
+                    <Image Source="{Binding QrCodeImage}" Width="220" Height="220" />
+                </Border>
+                <TextBlock Text="Uruchom Web Share, aby wygenerować kod QR."
+                           IsVisible="{Binding !IsSharingActive}"
+                           Opacity="0.6"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center" />
+                <TextBox Text="{Binding ShareUrl}" IsReadOnly="True" IsVisible="{Binding IsSharingActive}" Width="260" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

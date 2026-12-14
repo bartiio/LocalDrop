@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:LocalDrop.Linux.Controls"
+             x:Class="LocalDrop.Linux.Views.TransfersView">
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <TextBlock Text="Aktywne i zakończone transfery" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Wyczyść zakończone" Command="{Binding ClearCompletedCommand}" Padding="12,6" />
+        </Grid>
+
+        <TextBlock Grid.Row="1"
+                   Text="Brak aktywnych transferów. Wyślij pliki lub poczekaj na połączenie."
+                   IsVisible="{Binding IsEmpty}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Opacity="0.65" />
+
+        <ScrollViewer Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding Transfers}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Classes="card" Margin="0,0,0,14">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ProgressSummary}" FontSize="12" Opacity="0.8" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="#1E3A8A" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StatusBadgeText}" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" />
+                                    </Border>
+                                </Grid>
+
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Height="8" />
+
+                                <Grid ColumnDefinitions="*,*,Auto">
+                                    <TextBlock Text="{Binding SpeedText, StringFormat='Prędkość: {0}'}" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="{Binding EtaText, StringFormat='ETA: {0}'}" FontSize="12" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                                        <Button Content="Pauza" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}" Padding="10,5" />
+                                        <Button Content="Wznów" Command="{Binding ResumeCommand}" IsVisible="{Binding CanResume}" Classes="accent" Padding="10,5" />
+                                        <Button Content="Anuluj" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}" Padding="10,5" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <controls:SpeedSparklineControl Samples="{Binding SpeedSamples}" Height="68" />
+
+                                <StackPanel IsVisible="{Binding HasWorkers}" Spacing="6">
+                                    <TextBlock Text="Aktywność wątków roboczych" FontSize="12" FontWeight="SemiBold" Opacity="0.8" />
+                                    <ItemsControl ItemsSource="{Binding Workers}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#0F172A" CornerRadius="6" Padding="8,6" Margin="0,0,8,8" Width="170">
+                                                    <StackPanel Spacing="2">
+                                                        <Grid ColumnDefinitions="Auto,*">
+                                                            <TextBlock Text="{Binding ThreadLabel}" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,6,0" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding SpeedText}" FontSize="11" HorizontalAlignment="Right" />
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding CurrentFileName}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding ChunkText}" FontSize="10" Opacity="0.7" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LocalDrop.Linux.Views.SendView"
+             DragDrop.AllowDrop="True">
+
+    <Grid ColumnDefinitions="1.2*,16,*" RowDefinitions="*">
+        <!-- Left Column: Drag & Drop + File List -->
+        <Border Grid.Column="0" Classes="card">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <Border Grid.Row="0"
+                        BorderBrush="#3B82F6"
+                        BorderThickness="1.5"
+                        CornerRadius="8"
+                        Background="#172554"
+                        Padding="18"
+                        Margin="0,0,0,12">
+                    <StackPanel Spacing="8" HorizontalAlignment="Center">
+                        <TextBlock Text="Przeciągnij pliki lub foldery tutaj"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding SelectionSummary}"
+                                   FontSize="12"
+                                   Opacity="0.85"
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,6,0,0">
+                            <Button Content="Dodaj pliki" Click="OnPickFilesClick" Classes="accent" />
+                            <Button Content="Dodaj folder" Click="OnPickFolderClick" Padding="12,8" />
+                            <Button Content="Wyczyść" Command="{Binding ClearItemsCommand}" Padding="12,8" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding SelectedItems}"
+                         Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,4">
+                                <Border Grid.Column="0" Background="#1D4ED8" CornerRadius="4" Padding="6,2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding KindBadge}" FontSize="10" FontWeight="Bold" Foreground="White" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Summary}" FontSize="11" Opacity="0.7" />
+                                </StackPanel>
+                                <Button Grid.Column="2"
+                                        Content="✕"
+                                        Padding="8,4"
+                                        Command="{Binding $parent[UserControl].DataContext.RemoveItemCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Grid.Row="2"
+                           Text="Lista jest pusta — dodaj pliki lub przeciągnij folder."
+                           IsVisible="{Binding HasNoItems}"
+                           HorizontalAlignment="Center"
+                           Opacity="0.6"
+                           Margin="0,8,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Right Column: LAN Peers + Multithreading Options -->
+        <Grid Grid.Column="2" RowDefinitions="*,14,Auto">
+            <Border Grid.Row="0" Classes="card">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <TextBlock Text="Urządzenia w sieci LAN" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="Odśwież" Command="{Binding RefreshPeersCommand}" Padding="10,5" />
+                    </Grid>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Peers}"
+                             SelectedItem="{Binding SelectedPeer}"
+                             Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="8" CornerRadius="6" Background="#0F172A" Margin="0,3">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Alias}" FontWeight="SemiBold" />
+                                            <TextBlock FontSize="11" Opacity="0.75">
+                                                <Run Text="{Binding IpAddress}" />
+                                                <Run Text=":" />
+                                                <Run Text="{Binding Port}" />
+                                                <Run Text=" • " />
+                                                <Run Text="{Binding OsName}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Border Grid.Column="1"
+                                                Background="#065F46"
+                                                CornerRadius="4"
+                                                Padding="6,2"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{Binding IsTrusted}">
+                                            <TextBlock Text="Zaufane" FontSize="10" Foreground="#6EE7B7" FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Grid.Row="2"
+                               Text="Szukanie urządzeń w sieci lokalnej (UDP 53317)..."
+                               IsVisible="{Binding HasNoPeers}"
+                               Opacity="0.65"
+                               FontSize="12"
+                               HorizontalAlignment="Center"
+                               Margin="0,8,0,0" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" Classes="card">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Liczba równoległych wątków" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding ThreadCount}" FontWeight="Bold" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="16" Value="{Binding ThreadCount}" TickFrequency="1" IsSnapToTickEnabled="True" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Rozmiar chunka (MB)" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding ChunkSizeMb}" FontWeight="Bold" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="16" Value="{Binding ChunkSizeMb}" TickFrequency="1" IsSnapToTickEnabled="True" />
+
+                    <TextBox Text="{Binding Pin}" Watermark="Opcjonalny PIN odbiorcy..." PasswordChar="•" />
+
+                    <Button Content="Wyślij do wybranego urządzenia"
+                            Command="{Binding SendNowCommand}"
+                            Classes="accent"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LocalDrop.Linux.Views.SettingsView">
+
+    <ScrollViewer>
+        <StackPanel Spacing="14" Margin="0,0,8,0">
+            <TextBlock Text="Ustawienia Local Drop (Linux Mint)" FontSize="20" FontWeight="SemiBold" />
+
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Urządzenie i sieć" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="Nazwa urządzenia (Alias)" FontSize="12" Opacity="0.8" />
+                    <TextBox Text="{Binding Alias}" />
+
+                    <TextBlock Text="Folder pobierania" FontSize="12" Opacity="0.8" />
+                    <TextBox Text="{Binding DownloadDirectory}" />
+
+                    <Grid ColumnDefinitions="*,14,*,14,*">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Port HTTPS" FontSize="12" Opacity="0.8" />
+                            <TextBox Text="{Binding Port}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Domyślne wątki (1-16)" FontSize="12" Opacity="0.8" />
+                            <TextBox Text="{Binding DefaultThreadCount}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Chunk (1-16 MB)" FontSize="12" Opacity="0.8" />
+                            <TextBox Text="{Binding DefaultChunkSizeMb}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock FontSize="11" Opacity="0.7">
+                        <Run Text="Fingerprint TLS: " />
+                        <Run Text="{Binding Fingerprint}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Bezpieczeństwo i integracja Linux Mint" FontSize="15" FontWeight="SemiBold" />
+                    <CheckBox Content="Wymagaj kodu PIN przy odbiorze plików" IsChecked="{Binding RequirePin}" />
+                    <TextBox Text="{Binding NewPin}" Watermark="Nowy kod PIN (pozostaw puste, aby nie zmieniać)..." PasswordChar="•" />
+
+                    <CheckBox Content="Minimalizuj do zasobnika systemowego (Tray)" IsChecked="{Binding MinimizeToTray}" />
+                    <CheckBox Content="Ciemny motyw (Fluent Dark)" IsChecked="{Binding IsDarkTheme}" />
+
+                    <CheckBox Content="Dodaj skrót do menu aplikacji oraz akcję 'Wyślij przez Local Drop' w Nemo (Linux Mint)"
+                              IsChecked="{Binding DesktopIntegrationEnabled}"
+                              Command="{Binding ToggleDesktopIntegrationCommand}" />
+
+                    <Button Content="Zapisz ustawienia" Command="{Binding SaveSettingsCommand}" Classes="accent" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Zaufane urządzenia" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="Brak zaufanych urządzeń." IsVisible="{Binding HasNoTrustedDevices}" Opacity="0.6" FontSize="12" />
+                    <ItemsControl ItemsSource="{Binding TrustedDeviceIds}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
+                                    <Button Grid.Column="1"
+                                            Content="Usuń"
+                                            Padding="10,4"
+                                            Command="{Binding $parent[UserControl].DataContext.RemoveTrustedDeviceCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
