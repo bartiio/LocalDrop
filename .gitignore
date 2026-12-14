@@ -1,1 +1,15 @@
-/tests
+# .NET / Visual Studio
+bin/
+obj/
+publish/
+TestResults/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+*.pdb
+
+# OS / Editor
+.DS_Store
+Thumbs.db

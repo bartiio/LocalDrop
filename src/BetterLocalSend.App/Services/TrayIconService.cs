@@ -1,25 +1,30 @@
 using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using BetterLocalSend.App.Helpers;
 using BetterLocalSend.Core.Storage;
-using Wpf.Ui.Tray.Controls;
+using WinForms = System.Windows.Forms;
+using Drawing = System.Drawing;
 
 namespace BetterLocalSend.App.Services;
 
 /// <summary>
-/// Manages the Windows system tray (<c>WPF-UI.Tray</c> <see cref="NotifyIcon"/>),
+/// Manages the Windows system tray icon (<see cref="WinForms.NotifyIcon"/>),
 /// background minimize-to-tray behavior, and context menu actions.
 /// </summary>
 public sealed class TrayIconService : IDisposable
 {
     private readonly SettingsService _settingsService;
-    private NotifyIcon? _notifyIcon;
+    private WinForms.NotifyIcon? _notifyIcon;
+    private Drawing.Icon? _trayDrawingIcon;
     private Window? _hostWindow;
     private Action? _onOpenRequested;
     private Action? _onQuickWebShareRequested;
     private Action? _onExitRequested;
     private bool _isExplicitExit;
+    private bool _hasShownMinimizedBalloon;
     private bool _disposed;
 
     public TrayIconService(SettingsService settingsService)
@@ -47,40 +52,39 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
-        var openItem = new MenuItem { Header = "Otwórz" };
+        _trayDrawingIcon = LoadTrayDrawingIcon();
+
+        var contextMenu = new WinForms.ContextMenuStrip();
+        var openItem = new WinForms.ToolStripMenuItem("Otwórz Local Drop");
         openItem.Click += (_, _) => _onOpenRequested?.Invoke();
 
-        var webShareItem = new MenuItem { Header = "Szybkie udostępnianie QR" };
+        var webShareItem = new WinForms.ToolStripMenuItem("Szybkie udostępnianie QR");
         webShareItem.Click += (_, _) => _onQuickWebShareRequested?.Invoke();
 
-        var exitItem = new MenuItem { Header = "Zakończ" };
+        var exitItem = new WinForms.ToolStripMenuItem("Zakończ");
         exitItem.Click += (_, _) => RequestExit();
 
-        var contextMenu = new ContextMenu();
         contextMenu.Items.Add(openItem);
         contextMenu.Items.Add(webShareItem);
-        contextMenu.Items.Add(new Separator());
+        contextMenu.Items.Add(new WinForms.ToolStripSeparator());
         contextMenu.Items.Add(exitItem);
 
-        _notifyIcon = new NotifyIcon
+        _notifyIcon = new WinForms.NotifyIcon
         {
-            Icon = IconGenerator.TrayIcon,
-            TooltipText = "Local Drop — Gotowy w sieci LAN",
-            MenuOnRightClick = true,
-            FocusOnLeftClick = false,
-            Menu = contextMenu
+            Icon = _trayDrawingIcon,
+            Text = "Local Drop — Gotowy w sieci LAN",
+            ContextMenuStrip = contextMenu,
+            Visible = true
         };
 
-#pragma warning disable CS8622 // Upstream Wpf.Ui.Tray 4.3.0 RoutedNotifyIconEvent nullability metadata mismatch
-        _notifyIcon.LeftClick += OnTrayLeftClick;
-        _notifyIcon.LeftDoubleClick += OnTrayLeftClick;
-#pragma warning restore CS8622
-        _notifyIcon.Register();
-    }
-
-    private void OnTrayLeftClick(NotifyIcon sender, RoutedEventArgs e)
-    {
-        _onOpenRequested?.Invoke();
+        _notifyIcon.MouseClick += (_, e) =>
+        {
+            if (e.Button == WinForms.MouseButtons.Left)
+            {
+                _onOpenRequested?.Invoke();
+            }
+        };
+        _notifyIcon.DoubleClick += (_, _) => _onOpenRequested?.Invoke();
     }
 
     public void UpdateTooltip(string tooltipText)
@@ -90,6 +94,7 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
+        // WinForms NotifyIcon.Text has a 127-char limit in Windows.
         string safeText = string.IsNullOrWhiteSpace(tooltipText)
             ? "Local Drop"
             : (tooltipText.Length > 120 ? tooltipText[..120] : tooltipText);
@@ -98,7 +103,7 @@ public sealed class TrayIconService : IDisposable
         {
             if (_notifyIcon is not null && !_disposed)
             {
-                _notifyIcon.TooltipText = safeText;
+                _notifyIcon.Text = safeText;
             }
         });
     }
@@ -144,6 +149,16 @@ public sealed class TrayIconService : IDisposable
                 e.Cancel = true;
                 _hostWindow?.Hide();
                 UpdateTooltip("Local Drop — Działa w tle (zasobnik)");
+
+                if (!_hasShownMinimizedBalloon && _notifyIcon is not null)
+                {
+                    _hasShownMinimizedBalloon = true;
+                    _notifyIcon.ShowBalloonTip(
+                        2500,
+                        "Local Drop",
+                        "Aplikacja działa w tle w zasobniku systemowym.",
+                        WinForms.ToolTipIcon.Info);
+                }
             }
             else
             {
@@ -152,6 +167,66 @@ public sealed class TrayIconService : IDisposable
             }
         }
     }
+
+    private static Drawing.Icon LoadTrayDrawingIcon()
+    {
+        foreach (string name in new[] { "tray.ico", "app.ico", "icon.ico" })
+        {
+            try
+            {
+                var uri = new Uri($"pack://application:,,,/Assets/{name}", UriKind.Absolute);
+                var info = Application.GetResourceStream(uri);
+                if (info?.Stream is not null)
+                {
+                    using Stream s = info.Stream;
+                    return new Drawing.Icon(s, new Drawing.Size(32, 32));
+                }
+            }
+            catch
+            {
+                // Try next source.
+            }
+
+            try
+            {
+                string diskPath = Path.Combine(AppContext.BaseDirectory, "Assets", name);
+                if (File.Exists(diskPath))
+                {
+                    return new Drawing.Icon(diskPath, new Drawing.Size(32, 32));
+                }
+            }
+            catch
+            {
+                // Try next source.
+            }
+        }
+
+        // Fallback: convert WPF TrayIcon ImageSource to System.Drawing.Icon
+        if (IconGenerator.TrayIcon is BitmapSource bmpSource)
+        {
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bmpSource));
+            using var ms = new MemoryStream();
+            encoder.Save(ms);
+            ms.Position = 0;
+            using var bitmap = new Drawing.Bitmap(ms);
+            nint hIcon = bitmap.GetHicon();
+            try
+            {
+                using var tempIcon = Drawing.Icon.FromHandle(hIcon);
+                return (Drawing.Icon)tempIcon.Clone();
+            }
+            finally
+            {
+                _ = DestroyIcon(hIcon);
+            }
+        }
+
+        return Drawing.SystemIcons.Application;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyIcon(nint hIcon);
 
     public void Dispose()
     {
@@ -169,11 +244,19 @@ public sealed class TrayIconService : IDisposable
 
         try
         {
-            _notifyIcon?.Unregister();
+            if (_notifyIcon is not null)
+            {
+                _notifyIcon.Visible = false;
+                _notifyIcon.Dispose();
+                _notifyIcon = null;
+            }
         }
         catch
         {
-            // Ignore tray unregister errors during shutdown.
+            // Ignore tray cleanup errors during shutdown.
         }
+
+        _trayDrawingIcon?.Dispose();
+        _trayDrawingIcon = null;
     }
 }

@@ -17,7 +17,7 @@ public sealed class CertificateService
     public CertificateService(string? appDataBaseDir = null)
     {
         string baseDir = string.IsNullOrWhiteSpace(appDataBaseDir)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BetterLocalSend")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LocalDrop")
             : appDataBaseDir;
 
         Directory.CreateDirectory(baseDir);
@@ -157,7 +157,7 @@ public sealed class CertificateService
         }
 
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var request = new CertificateRequest("CN=BetterLocalSend", ecdsa, HashAlgorithmName.SHA256);
+        var request = new CertificateRequest("CN=LocalDrop", ecdsa, HashAlgorithmName.SHA256);
 
         request.CertificateExtensions.Add(
             new X509BasicConstraintsExtension(false, false, 0, false));

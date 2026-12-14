@@ -53,7 +53,7 @@ public sealed class SettingsService
     public SettingsService(string? appDataBaseDir = null)
     {
         string baseDir = string.IsNullOrWhiteSpace(appDataBaseDir)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BetterLocalSend")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LocalDrop")
             : appDataBaseDir;
 
         Directory.CreateDirectory(baseDir);
@@ -356,7 +356,7 @@ public sealed class SettingsService
             settings.DownloadDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 "Downloads",
-                "BetterLocalSend");
+                "LocalDrop");
         }
 
         if (settings.Port is < 1 or > 65535)
