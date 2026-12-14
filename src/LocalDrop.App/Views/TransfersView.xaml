@@ -1,0 +1,224 @@
+<Page
+    x:Class="LocalDrop.App.Views.TransfersView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LocalDrop.App.Controls"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Transfery">
+
+    <Grid Margin="20,14,20,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Aktywne i ukończone transfery" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="Wykres prędkości na żywo oraz aktywność wątków roboczych (#1..#N)" Opacity="0.7" FontSize="12" />
+            </StackPanel>
+            <ui:Button
+                Grid.Column="1"
+                Content="Wyczyść zakończone"
+                Icon="{ui:SymbolIcon Delete24}"
+                Appearance="Secondary"
+                Visibility="{Binding HasTransfers, Converter={StaticResource BoolToVisibilityConverter}}"
+                Command="{Binding ClearFinishedCommand}" />
+        </Grid>
+
+        <StackPanel
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Visibility="{Binding HasTransfers, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+            <ui:SymbolIcon Symbol="ArrowSync24" FontSize="42" Opacity="0.45" Margin="0,0,0,10" />
+            <TextBlock
+                Text="Brak aktywnych transferów."
+                FontSize="15"
+                FontWeight="Medium"
+                Opacity="0.75"
+                HorizontalAlignment="Center" />
+            <TextBlock
+                Text="Przejdź do zakładki Wyślij lub odbierz pliki z sieci LAN."
+                Opacity="0.55"
+                HorizontalAlignment="Center"
+                Margin="0,4,0,0" />
+        </StackPanel>
+
+        <ScrollViewer
+            Grid.Row="1"
+            VerticalScrollBarVisibility="Auto"
+            Visibility="{Binding HasTransfers, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ItemsControl ItemsSource="{Binding Transfers}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:Card Margin="0,0,0,14" Padding="16">
+                            <StackPanel>
+                                <!-- Card Header -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock FontSize="16" FontWeight="SemiBold">
+                                            <Run Text="{Binding Title, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Opacity="0.75" FontSize="12" Margin="0,2,0,0">
+                                            <Run Text="{Binding DirectionText, Mode=OneWay}" />
+                                            <Run Text=" " />
+                                            <Run Text="{Binding PeerAlias, Mode=OneWay}" FontWeight="SemiBold" />
+                                            <Run Text="  •  " />
+                                            <Run Text="{Binding StatusText, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!-- Pause / Resume / Cancel Controls -->
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <ui:Button
+                                            Content="{Binding PauseButtonText}"
+                                            Icon="{ui:SymbolIcon Pause24}"
+                                            Appearance="Secondary"
+                                            Margin="0,0,8,0"
+                                            Visibility="{Binding CanControlPause, Converter={StaticResource BoolToVisibilityConverter}}"
+                                            Command="{Binding TogglePauseCommand}" />
+                                        <ui:Button
+                                            Content="Anuluj"
+                                            Icon="{ui:SymbolIcon Dismiss24}"
+                                            Appearance="Danger"
+                                            Command="{Binding CancelCommand}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Progress Bar & Stats -->
+                                <ProgressBar
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Height="8"
+                                    Value="{Binding ProgressPercent, Mode=OneWay}"
+                                    Margin="0,0,0,8" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Opacity="0.85" FontSize="13">
+                                        <Run Text="{Binding ProgressPercentText, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text="  (" />
+                                        <Run Text="{Binding BytesProgressText, Mode=OneWay}" />
+                                        <Run Text=")" />
+                                    </TextBlock>
+
+                                    <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold">
+                                        <Run Text="{Binding SpeedText, Mode=OneWay}" />
+                                        <Run Text="  •  ETA: " FontWeight="Normal" />
+                                        <Run Text="{Binding EtaText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Grid>
+
+                                <!-- Error Banner if failed -->
+                                <ui:InfoBar
+                                    Margin="0,0,0,10"
+                                    IsClosable="False"
+                                    Severity="Error"
+                                    Title="Błąd"
+                                    Message="{Binding ErrorMessage}"
+                                    IsOpen="True"
+                                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />
+
+                                <!-- Live Speed Sparkline -->
+                                <Border
+                                    CornerRadius="8"
+                                    Padding="10,6"
+                                    Margin="0,0,0,10"
+                                    Background="{DynamicResource ControlFillColorDefaultBrush}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="58" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Text="Wykres prędkości transferu (ostatnie 60 próbek)"
+                                            Opacity="0.65"
+                                            FontSize="11"
+                                            Margin="0,0,0,4" />
+                                        <controls:SpeedSparklineControl
+                                            Grid.Row="1"
+                                            Samples="{Binding SpeedSamples}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Thread Activity Grid (#1..#N) -->
+                                <Expander
+                                    Header="Aktywność wątków roboczych"
+                                    IsExpanded="True"
+                                    Visibility="{Binding ThreadWorkers.Count, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                                    <ItemsControl ItemsSource="{Binding ThreadWorkers}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="2" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Margin="3"
+                                                    Padding="8,6"
+                                                    CornerRadius="6"
+                                                    Background="{DynamicResource ControlFillColorDefaultBrush}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock
+                                                            Grid.Column="0"
+                                                            Text="{Binding ThreadLabel}"
+                                                            FontWeight="Bold"
+                                                            Margin="0,0,8,0"
+                                                            VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock
+                                                                Text="{Binding CurrentFileName}"
+                                                                FontSize="12"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Opacity="0.7" FontSize="11">
+                                                                <Run Text="{Binding StatusDisplay, Mode=OneWay}" />
+                                                                <Run Text=" • " />
+                                                                <Run Text="{Binding ChunkDisplay, Mode=OneWay}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Grid.Column="2"
+                                                            Text="{Binding SpeedText}"
+                                                            FontSize="11"
+                                                            FontWeight="SemiBold"
+                                                            VerticalAlignment="Center"
+                                                            Margin="8,0,0,0" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                            </StackPanel>
+                        </ui:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Page>

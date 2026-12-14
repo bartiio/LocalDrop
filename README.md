@@ -15,17 +15,17 @@
 - **.NET 10** (`net10.0` / `net10.0-windows`)
 - **WPF** + **WPF-UI** (Fluent Design / Mica / System Tray) + **CommunityToolkit.Mvvm** + **QRCoder**
 - **ASP.NET Core Kestrel** (embedded HTTPS P2P API & Web Share UI)
-- **xUnit** (`BetterLocalSend.Core.Tests` — 40 unit & integration tests)
+- **xUnit** (`LocalDrop.Core.Tests` — 40 unit & integration tests)
 
 ## Build & Run
 
 ```powershell
 # Run tests
-dotnet test tests/BetterLocalSend.Core.Tests/BetterLocalSend.Core.Tests.csproj -c Release
+dotnet test tests/LocalDrop.Core.Tests/LocalDrop.Core.Tests.csproj -c Release
 
 # Run the app
-dotnet run --project src/BetterLocalSend.App/BetterLocalSend.App.csproj -c Release
+dotnet run --project src/LocalDrop.App/LocalDrop.App.csproj -c Release
 
 # Publish self-contained single-file LocalDrop.exe
-dotnet publish src/BetterLocalSend.App/BetterLocalSend.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ./publish/win-x64
+dotnet publish src/LocalDrop.App/LocalDrop.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ./publish/win-x64
 ```
