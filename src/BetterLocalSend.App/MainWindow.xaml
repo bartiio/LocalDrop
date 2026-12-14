@@ -1,0 +1,100 @@
+<ui:FluentWindow
+    x:Class="BetterLocalSend.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:BetterLocalSend.App.Views"
+    xmlns:helpers="clr-namespace:BetterLocalSend.App.Helpers"
+    Title="Local Drop"
+    Width="1120"
+    Height="740"
+    MinWidth="880"
+    MinHeight="600"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Fluent TitleBar with Device Status & Theme Switch -->
+        <ui:TitleBar
+            Grid.Row="0"
+            Title="Local Drop">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="{x:Static helpers:IconGenerator.AppIcon}" />
+            </ui:TitleBar.Icon>
+            <ui:TitleBar.TrailingContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <ui:Badge
+                        Appearance="Info"
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center">
+                        <TextBlock FontSize="11">
+                            <Run Text="{Binding DeviceAlias, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text="  •  " />
+                            <Run Text="{Binding ListeningEndpoint, Mode=OneWay}" />
+                        </TextBlock>
+                    </ui:Badge>
+                    <ui:Button
+                        Icon="{ui:SymbolIcon WeatherMoon24}"
+                        Appearance="Transparent"
+                        ToolTip="Przełącz motyw Dark / Light"
+                        Padding="6"
+                        Command="{Binding ToggleThemeCommand}" />
+                </StackPanel>
+            </ui:TitleBar.TrailingContent>
+        </ui:TitleBar>
+
+        <!-- NavigationView + SnackbarPresenter -->
+        <Grid Grid.Row="1">
+            <ui:NavigationView
+                x:Name="RootNavigation"
+                PaneDisplayMode="Left"
+                IsBackButtonVisible="Collapsed"
+                OpenPaneLength="210">
+                <ui:NavigationView.PaneHeader>
+                    <Image
+                        Source="{x:Static helpers:IconGenerator.AppLogo}"
+                        MaxHeight="48"
+                        Margin="12,8,12,8"
+                        Stretch="Uniform"
+                        Visibility="{Binding HasCustomLogo, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </ui:NavigationView.PaneHeader>
+                <ui:NavigationView.MenuItems>
+                    <ui:NavigationViewItem
+                        Content="Wyślij"
+                        Icon="{ui:SymbolIcon Send24}"
+                        TargetPageType="{x:Type views:SendView}" />
+                    <ui:NavigationViewItem
+                        Content="Transfery"
+                        Icon="{ui:SymbolIcon ArrowSync24}"
+                        TargetPageType="{x:Type views:TransfersView}" />
+                    <ui:NavigationViewItem
+                        Content="Odbiór / Historia"
+                        Icon="{ui:SymbolIcon History24}"
+                        TargetPageType="{x:Type views:ReceiveView}" />
+                    <ui:NavigationViewItem
+                        Content="Udostępnij Web/QR"
+                        Icon="{ui:SymbolIcon QrCode24}"
+                        TargetPageType="{x:Type views:WebShareView}" />
+                </ui:NavigationView.MenuItems>
+
+                <ui:NavigationView.FooterMenuItems>
+                    <ui:NavigationViewItem
+                        Content="Ustawienia"
+                        Icon="{ui:SymbolIcon Settings24}"
+                        TargetPageType="{x:Type views:SettingsView}" />
+                </ui:NavigationView.FooterMenuItems>
+            </ui:NavigationView>
+
+            <ui:SnackbarPresenter
+                x:Name="RootSnackbarPresenter"
+                Margin="20,0,20,16" />
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

@@ -1,0 +1,11 @@
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\BetterLocalSend.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\BetterLocalSend.Core.AssemblyInfoInputs.cache
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\BetterLocalSend.Core.AssemblyInfo.cs
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\BetterLocalSend.Core.csproj.CoreCompileInputs.cache
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\bin\Release\net10.0\BetterLocalSend.Core.deps.json
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\bin\Release\net10.0\BetterLocalSend.Core.dll
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\bin\Release\net10.0\BetterLocalSend.Core.pdb
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\BetterLocalSend.Core.dll
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\refint\BetterLocalSend.Core.dll
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\BetterLocalSend.Core.pdb
+C:\Users\bartoszk\Desktop\BetterLocalSend\src\BetterLocalSend.Core\obj\Release\net10.0\ref\BetterLocalSend.Core.dll

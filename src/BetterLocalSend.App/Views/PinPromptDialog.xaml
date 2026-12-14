@@ -1,0 +1,57 @@
+<ui:FluentWindow
+    x:Class="BetterLocalSend.App.Views.PinPromptDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Wymagany kod PIN"
+    Width="400"
+    Height="250"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterOwner"
+    ResizeMode="NoResize">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar
+            Grid.Row="0"
+            Title="Wymagany kod PIN"
+            ShowMaximize="False"
+            ShowMinimize="False" />
+
+        <StackPanel Grid.Row="1" Margin="22,12,22,8">
+            <TextBlock
+                x:Name="PromptDescription"
+                TextWrapping="Wrap"
+                Margin="0,0,0,12" />
+            <ui:PasswordBox
+                x:Name="PinInput"
+                PlaceholderText="Wpisz kod PIN odbiorcy..." />
+        </StackPanel>
+
+        <StackPanel
+            Grid.Row="2"
+            Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            Margin="22,8,22,18">
+            <ui:Button
+                Content="Anuluj"
+                Appearance="Secondary"
+                Width="100"
+                Margin="0,0,10,0"
+                Click="OnCancelClick" />
+            <ui:Button
+                Content="Wyślij"
+                Appearance="Primary"
+                Width="110"
+                IsDefault="True"
+                Click="OnSubmitClick" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>
